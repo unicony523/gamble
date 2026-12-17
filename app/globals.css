@@ -1,26 +1,294 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@font-face {
+  font-family: "DungGeunMo";
+  src: url("https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff")
+    format("woff");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "DungGeunMo", var(--font-press-start), monospace;
+  --font-pixel: var(--font-press-start), "DungGeunMo", monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --background: #1a110c;
+  --foreground: #f5efe6;
+}
+
+@layer base {
+  body {
+    background-color: #1a110c;
+    color: #f5efe6;
+    font-family: "DungGeunMo", var(--font-press-start), monospace;
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.015) 0px,
+        rgba(255, 255, 255, 0.015) 2px,
+        transparent 2px,
+        transparent 6px
+      );
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.font-pixel-en {
+  font-family: var(--font-press-start), "DungGeunMo", monospace;
+}
+
+/* 동전 투입구로 쏙 들어가는 애니메이션 */
+@keyframes coinInsertSlide {
+  0% {
+    transform: translateX(0) scale(1) rotateY(0deg);
+    opacity: 1;
+  }
+  45% {
+    transform: translateX(18px) scale(0.92) rotateY(70deg);
+    opacity: 1;
+  }
+  85% {
+    transform: translateX(30px) scale(0.65) rotateY(88deg);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(34px) scale(0.2) rotateY(90deg);
+    opacity: 0;
+  }
+}
+
+.animate-coin-insert {
+  animation: coinInsertSlide 0.36s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* 하얀색 픽셀 스파클 파티클 */
+@keyframes pixelSparkleBurst {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--sx), var(--sy)) scale(0.2);
+    opacity: 0;
+  }
+}
+
+.animate-pixel-sparkle {
+  animation: pixelSparkleBurst 0.42s steps(6, end) forwards;
+}
+
+/* 홀수 열: 아래로 스크롤 */
+@keyframes reelScrollDown {
+  0% {
+    transform: translateY(-50%);
+  }
+  100% {
+    transform: translateY(0%);
+  }
+}
+
+/* 짝수 열: 위로 스크롤 */
+@keyframes reelScrollUp {
+  0% {
+    transform: translateY(0%);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+.animate-reel-down {
+  animation: reelScrollDown 0.22s linear infinite;
+}
+
+.animate-reel-up {
+  animation: reelScrollUp 0.22s linear infinite;
+}
+
+/* 열 멈출 때 쫀득한 착지 바운스 */
+@keyframes reelLandBounce {
+  0% {
+    transform: translateY(-10px);
+  }
+  60% {
+    transform: translateY(4px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.animate-reel-land {
+  animation: reelLandBounce 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 시너지: 포식자 오물오물 먹는 애니메이션 (위아래 1~2px 빠르게 흔들림) */
+@keyframes chompEat {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.1);
+  }
+  25% {
+    transform: translateY(-2px) scale(1.18);
+  }
+  50% {
+    transform: translateY(2px) scale(1.06);
+  }
+  75% {
+    transform: translateY(-2px) scale(1.16);
+  }
+}
+
+.animate-chomp-eat {
+  animation: chompEat 0.14s steps(2, end) infinite;
+}
+
+/* 시너지: 먹히는 대상(꿀/피/당근)이 흔들리면서 포식자 쪽으로 흡수되며 사라짐 */
+@keyframes foodAbsorb {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  25% {
+    transform: translate(calc(var(--dx) * 0.15), calc(var(--dy) * 0.15 - 2px))
+      scale(0.95);
+    opacity: 1;
+  }
+  55% {
+    transform: translate(calc(var(--dx) * 0.55), calc(var(--dy) * 0.55 + 2px))
+      scale(0.65);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(0.1);
+    opacity: 0;
+  }
+}
+
+.animate-food-absorb {
+  animation: foodAbsorb 0.48s ease-in forwards;
+}
+
+/* 과일 콤보 반짝임 */
+@keyframes fruitComboPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.18);
+    filter: brightness(1.35);
+  }
+}
+
+.animate-fruit-pulse {
+  animation: fruitComboPulse 0.24s ease-in-out 2;
+}
+
+/* 보물상자 통통 튀다가 사라지는 연출 */
+@keyframes chestBounceOpen {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  25% {
+    transform: translateY(-7px) scale(1.14);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(1px) scale(0.94);
+    opacity: 1;
+  }
+  75% {
+    transform: translateY(-5px) scale(1.1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-10px) scale(0.15);
+    opacity: 0;
+  }
+}
+
+.animate-chest-open {
+  animation: chestBounceOpen 0.5s ease-out forwards;
+}
+
+/* 다이아몬드 황금빛 반짝임 */
+@keyframes diamondSparkle {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.7));
+  }
+  50% {
+    transform: scale(1.2) rotate(6deg);
+    filter: drop-shadow(0 0 14px rgba(254, 240, 138, 1));
+  }
+}
+
+.animate-diamond-sparkle {
+  animation: diamondSparkle 0.3s ease-in-out 2;
+}
+
+/* 골드 텍스트 팝업 */
+@keyframes goldPopup {
+  0% {
+    transform: translate(-50%, 6px) scale(0.7);
+    opacity: 0;
+  }
+  30% {
+    transform: translate(-50%, -6px) scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -10px) scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-gold-popup {
+  animation: goldPopup 0.35s ease-out forwards;
+}
+
+/* 보유 골드 숫자 증가 시 띠링! 펄스 */
+@keyframes goldCounterPop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.22);
+    color: #fef08a;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-gold-pop {
+  animation: goldCounterPop 0.25s ease-out;
+}
+
+/* ??? NPC 말하는 모션 (1~2px 들썩임) */
+@keyframes reaperBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+.animate-reaper-bob {
+  animation: reaperBob 0.28s steps(2, end) infinite;
 }
